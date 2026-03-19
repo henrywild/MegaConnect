@@ -104,7 +104,7 @@ class App extends Component {
           
           <b>
             {item.mergedWords.toString()}
-            <span class="word-count">
+            <span className="word-count">
               {item.mergedWords.length >= 3 ? ` (${item.mergedWords.length})` : null}
             </span>
           </b>
@@ -117,26 +117,41 @@ class App extends Component {
           onClick={() => this.selectWord(item)}
         >
           {item.mergedWords.toString()}
-          <span class="word-count">
+          <span className="word-count">
             {item.mergedWords.length >= 3 ? ` (${item.mergedWords.length})` : null}
           </span>
         </button>);
     }
   }
 
+  renderWords = (row) => {
+    return row.map((word) => (<td key={word.id} className="item justify-content-between align-items-center">
+        {this.renderButtonStyled(word)}
+      </td>))
+  }
+
   renderItems = () => {
     const newItems = this.state.wordList;
+    const groupCount = this.state.groupList.length;
+    const wordCount = this.state.wordList.length;
+    const wordsPerGroup = Math.floor(wordCount/groupCount);
 
-    return newItems.map((item) => (
-      <tr
+    // One row per group
+    const rows = [];
+
+    for (let i = 0; i < newItems.length; i += wordsPerGroup) {
+      const rowItems = newItems.slice(i, i + wordsPerGroup);
+      rows.push(rowItems);
+    };
+
+    return rows.map((row) => (<tr
         className="row justify-content-center align-items-center"
       >
-        <td key={item.id} className="item justify-content-between align-items-center">
-          {this.renderButtonStyled(item)}
-        </td>
-      </tr>
-    ));
-  };
+        {this.renderWords(row)};
+      </tr>))
+  }
+
+    
 
   render() {
     return (
