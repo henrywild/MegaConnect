@@ -1,0 +1,7 @@
+environments/
+megaconnect-frontend/node_modules
+node_modules/
+megaConnectBackend/backend/__pycache__/
+megaConnectBackend/backend/migrations/__pycache__/
+megaConnectBackend/megaConnectBackend/__pycache__/
+megaConnectBackend/db.sqlite3
