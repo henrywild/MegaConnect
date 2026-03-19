@@ -20,7 +20,8 @@ from rest_framework import routers
 from backend import views
 
 router = routers.DefaultRouter()
-router.register(r'words', views.WordView, 'backend')
+router.register(r'words', views.WordView, 'words')
+router.register(r'groups', views.GroupView, 'groups')
 
 urlpatterns = [
     path('admin/', admin.site.urls),

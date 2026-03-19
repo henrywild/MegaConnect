@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-n$b^djm&vn94p#=z9(yeume4t4q8_&&*#qx=l_6$#w8%(a4@jd
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["megaconnect.ukwest.cloudapp.azure.com", "51.142.158.133", "localhost"]
 
 
 # Application definition
@@ -121,5 +121,5 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 CORS_ORIGIN_WHITELIST = [
-     'http://172.31.55.227:3000'
+     'http://localhost:3000'
 ]

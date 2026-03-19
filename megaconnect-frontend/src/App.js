@@ -1,28 +1,4 @@
-// import logo from './logo.svg';
-// import './App.css';
-
-// function App() {
-//   return (
-//     <div className="App">
-//       <header className="App-header">
-//         <img src={logo} className="App-logo" alt="logo" />
-//         <p>
-//           Edit <code>src/App.js</code> and save to reload.
-//         </p>
-//         <a
-//           className="App-link"
-//           href="https://reactjs.org"
-//           target="_blank"
-//           rel="noopener noreferrer"
-//         >
-//           Learn React
-//         </a>
-//       </header>
-//     </div>
-//   );
-// }
-
-// export default App;
+import './App.css';
 import React, { Component } from "react";
 import axios from "axios";
 
@@ -55,19 +31,32 @@ class App extends Component {
     this.state = {
       viewCompleted: false,
       wordList: [],
+      groupList: [],
+      selectedWord: null,
+      selectedGroup: null,
+      score: 0,
+      mistakes: 0
     };
   }
 
   componentDidMount() {
     this.refreshList();
+    this.getGroups();
   }
 
   refreshList = () => {
     axios
       .get("/api/words/")
-      .then((res) => this.setState({ wordList: res.data }))
+      .then((res) => this.setState({ wordList: res.data.map(obj => ({...obj, mergedWords: [obj.title]})) }))
       .catch((err) => console.log(err));
   };
+
+  getGroups = () => {
+    axios
+      .get("/api/groups/")
+      .then((res) => this.setState({ groupList: res.data }))
+      .catch((err) => console.log(err));
+  }
 
   // displayCompleted = (status) => {
   //   if (status) {
@@ -77,38 +66,87 @@ class App extends Component {
   //   return this.setState({ viewCompleted: false });
   // };
 
+  removeWord = (wordId) => {
+    const newWordList = this.state.wordList.filter((word) => word.id !== wordId);
+    this.setState({wordList: newWordList});
+  }
+
+  selectWord = (item) => {
+    // If there is a word selected already
+    if (this.state.selectedWord) {
+      // If click on same word twice
+      if (this.state.selectedWord === item.id) {
+        return this.setState({selectedWord: null});
+      }
+      // If the new word selected shares a group with previous selected word
+      if (this.state.selectedGroup === item.group.id) {
+        const mergedWord = this.state.wordList.filter((word) => word.id === this.state.selectedWord)[0];
+        item.mergedWords.push(...mergedWord.mergedWords);
+        this.removeWord(this.state.selectedWord);
+        return this.setState({selectedWord: null, score: this.state.score+1});
+      } else {
+        // If group does not match
+        return this.setState({selectedWord: null, mistakes: this.state.mistakes+1});
+      }
+    }
+    // If no other word selected
+    return this.setState({selectedWord: item.id, selectedGroup: item.group.id});
+  }
+
+  renderButtonStyled = (item) => {
+    if (item.mergedWords.length > 1) {
+      return (
+        <button
+          className={this.state.selectedWord === item.id ? "selected-word" : "unselected-word"}
+          title={item.group.title}
+          onClick={() => this.selectWord(item)}
+        >
+          
+          <b>
+            {item.mergedWords.toString()}
+            <span class="word-count">
+              {item.mergedWords.length >= 3 ? ` (${item.mergedWords.length})` : null}
+            </span>
+          </b>
+        </button>);
+    } else {
+      return (
+        <button
+          className={this.state.selectedWord === item.id ? "selected-word" : "unselected-word"}
+          title={item.group.title}
+          onClick={() => this.selectWord(item)}
+        >
+          {item.mergedWords.toString()}
+          <span class="word-count">
+            {item.mergedWords.length >= 3 ? ` (${item.mergedWords.length})` : null}
+          </span>
+        </button>);
+    }
+  }
+
   renderItems = () => {
-    // const { viewCompleted } = this.state;
     const newItems = this.state.wordList;
 
     return newItems.map((item) => (
-      <li
-        key={item.id}
-        className="list-group-item d-flex justify-content-between align-items-center"
+      <tr
+        className="row justify-content-center align-items-center"
       >
-        <span
-          className={`todo-title mr-2`}
-          title={item.group}
-        >
-          {item.title} - {item.group}
-        </span>
-      </li>
+        <td key={item.id} className="item justify-content-between align-items-center">
+          {this.renderButtonStyled(item)}
+        </td>
+      </tr>
     ));
   };
 
   render() {
     return (
       <main className="container">
-        <h1 className="text-white text-uppercase text-center my-4">Todo app</h1>
-        <div className="row">
-          <div className="col-md-6 col-sm-10 mx-auto p-0">
-            <div className="card p-3">
-              <ul className="list-group list-group-flush border-top-0">
-                {this.renderItems()}
-              </ul>
-            </div>
-          </div>
-        </div>
+        <div>Make {this.state.groupList.length} groups by combining two at a time.  Score: {this.state.score}  Mistakes: {this.state.mistakes}</div>
+        <table className="the-table">
+          <tbody>
+          {this.renderItems()}
+          </tbody>
+        </table>
       </main>
     );
   }
