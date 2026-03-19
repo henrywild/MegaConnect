@@ -15,7 +15,7 @@ class Group(models.Model):
     
 class Word(models.Model):
     title = models.CharField(max_length=120)
-    group = models.ForeignKey(Group, on_delete=models.SET_NULL, blank=True, null=True)
+    group = models.ForeignKey(Group, on_delete=models.SET_NULL, blank=True, null=True, related_name="words")
 
     def __str__(self):
         return self.title
