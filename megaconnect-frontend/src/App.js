@@ -2,29 +2,6 @@ import './App.css';
 import React, { Component } from "react";
 import axios from "axios";
 
-// const words = [
-//   {
-//     id: 1,
-//     title: "Feta",
-//     group: "Cheeses",
-//   },
-//   {
-//     id: 2,
-//     title: "Wensleydale",
-//     group: "Cheeses",
-//   },
-//   {
-//     id: 3,
-//     title: "Palkia",
-//     group: "Pokemon",
-//   },
-//   {
-//     id: 4,
-//     title: "Giratina",
-//     group: "Pokemon",
-//   },
-// ];
-
 class App extends Component {
   constructor(props) {
     super(props);
@@ -47,7 +24,7 @@ class App extends Component {
   refreshList = () => {
     axios
       .get("/api/words/")
-      .then((res) => this.setState({ wordList: res.data.map(obj => ({...obj, mergedWords: [obj.title]})) }))
+      .then((res) => this.setState({ wordList: res.data.map(obj => ({...obj, mergedWords: [obj.title], completed: false})) }))
       .catch((err) => console.log(err));
   };
 
@@ -83,6 +60,10 @@ class App extends Component {
         const mergedWord = this.state.wordList.filter((word) => word.id === this.state.selectedWord)[0];
         item.mergedWords.push(...mergedWord.mergedWords);
         this.removeWord(this.state.selectedWord);
+        // If completed a group
+        if (item.mergedWords.length === this.state.groupList.filter((group) => group.id === item.group.id)[0].words.length) {
+          item.completed = true;
+        }
         return this.setState({selectedWord: null, score: this.state.score+1});
       } else {
         // If group does not match
@@ -94,14 +75,26 @@ class App extends Component {
   }
 
   renderButtonStyled = (item) => {
-    if (item.mergedWords.length > 1) {
+    if (item.completed) {
+      return (
+        <button
+          className="unselected-word complete"
+          title={item.group.title}
+        >
+          <b>
+            {item.group.title}
+            <span className="word-count">
+              Complete
+            </span>
+          </b>
+        </button>);
+    } else if (item.mergedWords.length > 1) {
       return (
         <button
           className={this.state.selectedWord === item.id ? "selected-word" : "unselected-word"}
           title={item.group.title}
           onClick={() => this.selectWord(item)}
         >
-          
           <b>
             {item.mergedWords.toString()}
             <span className="word-count">

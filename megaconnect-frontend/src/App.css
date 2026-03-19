@@ -44,3 +44,7 @@
 .word-count {
   color: red
 }
+
+.complete {
+  pointer-events: none;
+}
